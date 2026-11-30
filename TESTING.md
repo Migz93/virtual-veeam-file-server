@@ -10,8 +10,8 @@ Validation covers development tooling, runtime behavior and manual Veeam integra
 |---|---|
 | In the devcontainer: `shellcheck scripts/*.sh tests/*.sh` | Lints shell scripts |
 | In the devcontainer: `python3 -m unittest discover -s tests -p 'test_*.py'` | Tests lifecycle ownership, cleanup, command forwarding and build failure without Docker access |
-| On the host: `docker build -t virtual-veeam-file-server:test .` | Optional standalone runtime build |
-| On the host: `IMAGE_NAME=virtual-veeam-file-server:test tests/run-container-tests.sh` | Builds that image and runs the complete container suite |
+| On the host: `docker build -t virtual-veeam-file-server:test-example .` | Optional standalone runtime build |
+| On the host: `IMAGE_NAME=virtual-veeam-file-server:test-example tests/run-container-tests.sh` | Builds that image and runs the complete container suite |
 
 Use a unique task image tag instead of the shared example tag for concurrent
 local work. See [development commands](docs/workflow.md#development-tools) and
@@ -36,11 +36,18 @@ The development tool container needs none of these permissions. Tests check
 startup health, SSH and synthetic persisted OS state; they do not install real
 Veeam transport packages or validate a backup/restore.
 
+Choose and record an unused task-specific image tag before starting the suite.
+The tag in the command table is an example.
+
 The exit trap removes that run's containers and temporary config/keys, using
 the tested image for permission cleanup. If interrupted cleanup fails, inspect
 the logged run ID, labels and exact paths before removing only those resources.
-Retain image/build cache; do not prune unrelated resources. Never use a real
-`/config`, source-data mount, VBR credentials or persistent host directory here.
+Follow [Docker cleanup at task closeout](AGENTS.md#docker-cleanup-at-task-closeout) for
+the tool devcontainer image, locally built runtime and test images, and builder
+cache. Keep the test image until permission cleanup has finished and the run's
+containers and temporary directories are gone. Preserve live Compose resources,
+Veeam source data and persistent storage. Never use real `/config`, source-data
+mounts, VBR credentials or persistent host directories in this suite.
 
 ## Container Tests
 
