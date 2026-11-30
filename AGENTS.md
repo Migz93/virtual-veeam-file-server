@@ -46,11 +46,24 @@ The source bind includes readable ignored files: Git ignore rules do not filter
 bind mounts. Keep passwords, tokens, SSH keys and other credentials outside the
 checkout. Runtime systemd tests are separate disposable containers; see `TESTING.md`.
 
-Record exact task resources in ignored `LOCAL.md`. After validation and review,
-check concurrent chat ownership and active processes, then remove the development
-container with the launcher. Preserve build cache, private review records,
+Follow [Docker cleanup at task closeout](#docker-cleanup-at-task-closeout).
+After validation and review, check concurrent chat ownership and active
+processes, then remove the development container with the launcher. Keep shared
+cache for separate builder maintenance and preserve private review records,
 unexpected resources and other chats' work. A task or merge does not authorize
 persistent deployment, real VBR use, LAN networking or source-data mounts.
+
+## Docker cleanup at task closeout
+
+Apply this checklist after successful validation, failed checks and cancellation.
+Follow the project's teardown timing, active-job checks and deployment gates.
+
+1. Record exact container names and IDs, image tags and IDs, volume names and any isolated builder name in the private task record as resources are created. Keep host setup in the local runbook.
+2. Before removal, confirm task ownership, inspect mounts and check references from running and stopped containers, builds and concurrent work. A name prefix alone does not establish ownership. Defer cleanup if ownership or use is unclear.
+3. Stop and remove task-owned disposable containers, then remove unused task-owned disposable volumes and superseded candidate, test and generated devcontainer images. Remove images by exact recorded tag or ID without forcing removal. Preserve resources needed for pending work and keep live images, persistent data and explicitly retained volumes.
+4. For each rollback tag created, record what it protects and when to review it. Remove a retired fallback only after the owner releases it and the image is verified unused. Retain the recovery record under the project's recovery policy.
+5. Run `docker buildx du --builder <name>` to check cache usage and reclaimable space for the selected builder. Reclaim isolated task cache only after confirming the builder is task-owned and idle. Manage shared cache separately under a builder-scoped maintenance policy with age or size limits and an active-build check. Keep host-wide pruning out of task closeout.
+6. Verify removals and record retained or deferred resources and the reason in the private task handoff.
 
 ## Docker Expectations
 
@@ -59,7 +72,7 @@ This project should be validated against real containers whenever Docker is avai
 Use the app name directly for local image and container names:
 
 ```bash
-docker build -t virtual-veeam-file-server:test .
+docker build -t virtual-veeam-file-server:test-example .
 ```
 
 For persistent local testing, ask the user before choosing host paths, SSH public keys, network names, or a dedicated IP. The usual local config path is expected to be:
