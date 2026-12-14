@@ -122,8 +122,9 @@ Make small adjacent fixes when they support the change and are straightforward
 to validate. Record unrelated or pre-existing issues for follow-up.
 
 Run CodeRabbit CLI only with the owner's approval. If it prompts changes,
-return through the independent review loop. Ask before opening a draft PR. The
-owner triggers the CodeRabbit PR bot, and any edits prompted by the bot go
+return through the independent review loop. Obtain the owner's explicit approval
+before creating any PR and open authorized PRs as drafts. The owner triggers
+the CodeRabbit PR bot, and any edits prompted by the bot go
 through the same validation and review loop. Pushing, merging and release also
 require the owner's request. Use semantic PR titles. Tooling and documentation
 work does not trigger live deployment. Persistent runtime setup and real VBR

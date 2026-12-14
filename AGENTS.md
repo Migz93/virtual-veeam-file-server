@@ -117,4 +117,5 @@ report completed checks and request maintainer review.
 The lead may delegate bounded, independent work while keeping integration and
 clearance with the appropriate roles. Use semantic PR titles, such as
 `chore: add disposable development tooling`. Preserve owner gates for
-CodeRabbit CLI, pushing, draft PR creation, merging and release.
+CodeRabbit CLI, pushing, all PR creation, merging and release. Open authorized
+PRs as drafts.
