@@ -109,21 +109,26 @@ Both entries target `develop`, which is currently the repository's default branc
 
 ## Review Gate
 
-The `claude-review` helper is maintained separately from this repository. See
-[AGENTS.md](../AGENTS.md#review-gate) for the command, how to arrange setup or review
-on another host, and the fallback when it is unavailable. Do not claim clearance
-without a completed review.
+After the required checks pass and the intended work is committed, run the
+[maintainer's independent code review](../AGENTS.md#review-gate) against
+`origin/develop`. Fix applicable findings, rerun affected checks, and commit
+before requesting a delta. Once the delta is clean, run a fresh full review of
+the whole change. Only a clean full review of the exact base and head clears
+the change for CodeRabbit CLI. A moved base or rewritten history requires a
+new full review.
 
-After the required checks pass, commit work on the task branch and run the
-standing automatic local Claude cross-AI review against `origin/develop`. Resolve
-valid findings and complete the saved-run delta/full loop until a fresh full
-review clears the current base/head; keep private records in ignored `LOCAL.md`.
-Reviewers do not recursively launch reviews.
+Keep findings focused on the requested change and directly affected behavior.
+Make small adjacent fixes when they support the change and are straightforward
+to validate. Record unrelated or pre-existing issues for follow-up.
 
-CodeRabbit CLI review, pushing, PR creation, merging and release require the
-owner's request. Use semantic PR titles. Tooling/documentation work does not trigger a
-live deployment; persistent runtime setup and real VBR testing are separate
-operations.
+Run CodeRabbit CLI only with the owner's approval. If it prompts changes,
+return through the independent review loop. Obtain the owner's explicit approval
+before creating any PR and open authorized PRs as drafts. The owner triggers
+the CodeRabbit PR bot, and any edits prompted by the bot go
+through the same validation and review loop. Pushing, merging and release also
+require the owner's request. Use semantic PR titles. Tooling and documentation
+work does not trigger live deployment. Persistent runtime setup and real VBR
+testing are separate operations.
 
 ## PR Title Validation
 

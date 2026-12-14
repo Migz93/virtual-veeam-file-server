@@ -19,7 +19,7 @@ Read this before working in this repo.
 
 Read `CLAUDE.md`, [docs/workflow.md](docs/workflow.md), [TESTING.md](TESTING.md)
 and the checkout's ignored `LOCAL.md` when present. Private host paths, launcher
-commands and resource/review records belong in `LOCAL.md`, never tracked docs.
+commands belong in `LOCAL.md`. Keep resource and review records in private task storage.
 
 Check branch/dirty state and concurrent chat ownership before editing. Fetch and
 fast-forward the intended base, then create or continue a task branch. Preserve
@@ -38,7 +38,7 @@ the launcher uses Python's standard library and the official Dev Container CLI.
 Read `LOCAL.md` for the maintained checkout and launcher, or use the portable
 commands in [docs/workflow.md](docs/workflow.md).
 
-Run authenticated Git, Claude/CodeRabbit reviews, runtime Docker image builds and
+Run authenticated Git, independent code review, CodeRabbit, runtime Docker image builds and
 `tests/run-container-tests.sh` on the host. The tool container binds only this
 source checkout; it does not separately mount the Docker socket, host authentication
 directories, live config, source data or persistent volumes, and publishes no ports.
@@ -107,25 +107,15 @@ Keep docs factual and concise.
 
 ## Review Gate
 
-`claude-review` is a maintainer-managed helper, not a script shipped in this
-repository. On another host, ask the maintainer for the approved helper and setup,
-or arrange the review on an existing maintainer review host. On a configured host,
-run `claude-review --base origin/develop --tests 'Describe the checks that passed'`
-from the clean, committed checkout. The command prints its saved run directory;
-use that exact directory for `--previous` in the delta/full loop below.
-If the helper is unavailable, provide the completed checks and request maintainer
-review; do not claim cross-AI clearance or bypass the review gate. Keep only
-non-secret installation paths and run records in ignored `LOCAL.md`; credentials
-must stay outside the checkout.
+After the required checks pass, commit completed work on its task branch using
+Conventional Commits. Arrange a separate read-only reviewer through the
+maintainer's workspace policy. Use `origin/develop` as the explicit base.
+Follow the [review sequence](docs/workflow.md#review-gate) and record exact
+revisions and saved runs in private task storage. If the reviewer is unavailable,
+report completed checks and request maintainer review.
 
-After required checks pass, commit completed work using Conventional Commits on
-the task branch. Run automatic local Claude cross-AI review from the host with
-explicit base `origin/develop`. Reviewers must not recursively launch reviews.
-Follow the shared review runner's saved-run delta/full loop: assess findings,
-fix valid issues, rerun affected checks, commit, obtain a clean delta, then a clean
-fresh full review of the current base/head. Rewritten history or a moved base
-requires a new full review. Record exact revisions and saved runs in `LOCAL.md`.
-
-CodeRabbit CLI review, pushing, PR creation, merging and release remain owner
-decisions; ask before those actions unless already requested. Use semantic PR titles, such as `chore: add disposable
-development tooling`. Tooling changes do not trigger live deployment.
+The lead may delegate bounded, independent work while keeping integration and
+clearance with the appropriate roles. Use semantic PR titles, such as
+`chore: add disposable development tooling`. Preserve owner gates for
+CodeRabbit CLI, pushing, all PR creation, merging and release. Open authorized
+PRs as drafts.
