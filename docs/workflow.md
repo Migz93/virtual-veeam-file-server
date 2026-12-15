@@ -109,14 +109,17 @@ Both entries target `develop`, which is currently the repository's default branc
 
 ## Review Gate
 
-After the required checks pass and the intended work is committed, review
-the change against `origin/develop`.
+After the required checks pass and the intended work is committed, follow
+the [maintainer's independent code review](../AGENTS.md#review-gate) against
+`origin/develop`.
 Follow workspace guidance for independent Codex review. The task budget is
 ten calls for general in-scope findings and ten further calls for critical
 issues or concrete merge blockers. Full, delta, and started failed or
 incomplete attempts count. A new review chain does not reset the task count.
 Verify fixes, dispositions, and regressions caused by the fixes in a delta.
 Obtain fresh full clearance at the current scope and stop when it clears.
+Clearance applies to the exact base and head. A moved base or rewritten
+history requires fresh full review of the affected change within the budget.
 For equivalent shared changes, review one representative implementation,
 validate each repo, and review material local differences. Record exact
 base/head and coverage per repo in private task records.
@@ -125,8 +128,10 @@ Offer the optional CodeRabbit CLI review after independent clearance and run
 it only with owner authorization. Use the workspace CLI budget of up to four
 authorized calls per changeset, with the third and fourth reserved for
 unresolved findings or material fixes. Ask before a fifth. Report actual
-coverage and any excluded scope. After the CLI clears or the owner skips or
-accepts it, obtain any outstanding authorization and open the PR as a draft.
+coverage and any excluded scope. Take edits from either CodeRabbit stage
+through validation and independent review within the same task budget.
+After independent clearance and a clean CLI result or owner-approved skip or
+acceptance, obtain any outstanding authorization and open the PR as a draft.
 The owner can use CodeRabbit's review checkbox on the draft when available,
 or mark the PR ready to trigger its configured review. Keep automatic draft
 reviews and reruns on pushes off. Report the actual bot result on its reviewed
