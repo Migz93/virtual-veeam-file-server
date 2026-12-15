@@ -116,6 +116,8 @@ Follow workspace guidance for independent Codex review. The task budget is
 ten calls for general in-scope findings and ten further calls for critical
 issues or concrete merge blockers. Full, delta, and started failed or
 incomplete attempts count. A new review chain does not reset the task count.
+Fix applicable findings or record their disposition, rerun affected checks,
+and commit any fixes before requesting a delta on the new head.
 Verify fixes, dispositions, and regressions caused by the fixes in a delta.
 Obtain fresh full clearance at the current scope and stop when it clears.
 Clearance applies to the exact base and head. A moved base or rewritten
