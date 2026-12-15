@@ -109,26 +109,33 @@ Both entries target `develop`, which is currently the repository's default branc
 
 ## Review Gate
 
-After the required checks pass and the intended work is committed, run the
-[maintainer's independent code review](../AGENTS.md#review-gate) against
-`origin/develop`. Fix applicable findings, rerun affected checks, and commit
-before requesting a delta. Once the delta is clean, run a fresh full review of
-the whole change. Only a clean full review of the exact base and head clears
-the change for CodeRabbit CLI. A moved base or rewritten history requires a
-new full review.
+After the required checks pass and the intended work is committed, review
+the change against `origin/develop`.
+Follow workspace guidance for independent Codex review. The task budget is
+ten calls for general in-scope findings and ten further calls for critical
+issues or concrete merge blockers. Full, delta, and started failed or
+incomplete attempts count. A new review chain does not reset the task count.
+Verify fixes, dispositions, and regressions caused by the fixes in a delta.
+Obtain fresh full clearance at the current scope and stop when it clears.
+For equivalent shared changes, review one representative implementation,
+validate each repo, and review material local differences. Record exact
+base/head and coverage per repo in private task records.
 
-Keep findings focused on the requested change and directly affected behavior.
-Make small adjacent fixes when they support the change and are straightforward
-to validate. Record unrelated or pre-existing issues for follow-up.
-
-Run CodeRabbit CLI only with the owner's approval. If it prompts changes,
-return through the independent review loop. Obtain the owner's explicit approval
-before creating any PR and open authorized PRs as drafts. The owner triggers
-the CodeRabbit PR bot, and any edits prompted by the bot go
-through the same validation and review loop. Pushing, merging and release also
-require the owner's request. Use semantic PR titles. Tooling and documentation
-work does not trigger live deployment. Persistent runtime setup and real VBR
-testing are separate operations.
+Offer the optional CodeRabbit CLI review after independent clearance and run
+it only with owner authorization. Use the workspace CLI budget of up to four
+authorized calls per changeset, with the third and fourth reserved for
+unresolved findings or material fixes. Ask before a fifth. Report actual
+coverage and any excluded scope. After the CLI clears or the owner skips or
+accepts it, obtain any outstanding authorization and open the PR as a draft.
+The owner can use CodeRabbit's review checkbox on the draft when available,
+or mark the PR ready to trigger its configured review. Keep automatic draft
+reviews and reruns on pushes off. Report the actual bot result on its reviewed
+commit and consolidate actionable fixes through validation and independent
+review within the same task budget. Keep owner approval for PR creation,
+marking ready, merging and release.
+Pushing requires the owner's request. Use semantic PR titles. Tooling and
+documentation work does not trigger live deployment. Persistent runtime
+setup and real VBR testing are separate operations.
 
 ## PR Title Validation
 
