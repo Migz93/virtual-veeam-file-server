@@ -83,6 +83,9 @@ One or two sentences on what changed and why.
 
 ## Image Publishing
 
+See [release promotion](release-promotion.md) for automated draft PR setup,
+review, and the stable release sequence.
+
 Pushes to `develop` should publish:
 
 ```text
