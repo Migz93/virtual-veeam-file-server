@@ -7,8 +7,8 @@ template: |
 
   ## Docker
 
-  - `ghcr.io/$OWNER/$REPOSITORY:latest`
-  - `ghcr.io/$OWNER/$REPOSITORY:v$RESOLVED_VERSION`
+  - `ghcr.io/migz93/virtual-veeam-file-server:latest`
+  - `ghcr.io/migz93/virtual-veeam-file-server:v$RESOLVED_VERSION`
 
 categories:
   - type: pre-exclude
