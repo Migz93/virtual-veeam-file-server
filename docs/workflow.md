@@ -102,9 +102,11 @@ ghcr.io/migz93/virtual-veeam-file-server:sha-<shortsha>
 ```
 
 The stable publish workflow can also be run manually from a stable version tag.
-Stable publish runs are serialized. Only the highest stable version tagged on
-`main` updates `latest`; rebuilding an older tag republishes its version and SHA
-images. The seven-character SHA tag format is retained for existing users.
+Stable publish runs are serialized. The workflow builds by digest and rechecks
+the remote tag and main's first-parent history before assigning public image
+tags. Only the highest stable version tagged on that history updates `latest`;
+rebuilding an older tag republishes its version and SHA images. The
+seven-character SHA tag format is retained for existing users.
 
 ## Release Process
 
