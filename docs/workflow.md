@@ -90,14 +90,50 @@ ghcr.io/migz93/virtual-veeam-file-server:develop
 ghcr.io/migz93/virtual-veeam-file-server:sha-<shortsha>
 ```
 
-Pushes to `main` should publish:
+Pushes to `main` prepare the next draft release using Release Drafter. Once
+the owner approves the release version and the release PR has merged, push a
+stable version tag `vX.Y.Z` on that exact merge commit on `main`. This starts
+the stable Docker publish for AMD64 and ARM64:
 
 ```text
+ghcr.io/migz93/virtual-veeam-file-server:vX.Y.Z
 ghcr.io/migz93/virtual-veeam-file-server:latest
 ghcr.io/migz93/virtual-veeam-file-server:sha-<shortsha>
 ```
 
-The SHA tag format intentionally matches Hubarr's `sha-<shortsha>` convention.
+The stable publish workflow can also be run manually from a stable version tag.
+Stable publish runs are serialized. The workflow builds by digest and rechecks
+the remote tag and main's first-parent history before assigning public image
+tags. Only the highest stable version tagged on that history updates `latest`;
+rebuilding an older tag republishes its version and SHA images. The
+seven-character SHA tag format is retained for existing users.
+
+## Release Process
+
+1. Confirm the intended semantic version with the owner. VVFS uses Git tags
+   as its release version source. No application version files need updating.
+2. Open or reuse a draft PR from `develop` into `main`. Review the exact
+   promotion diff against `origin/main`, check CI and complete the applicable
+   release PR review. Obtain owner approval before marking ready and merging.
+   Merge with a merge commit to preserve `develop` ancestry.
+3. Reuse the Release Drafter draft, ensuring its tag and title match the agreed
+   version. Push the approved `vX.Y.Z` tag on the resulting merge commit.
+4. Verify the tag-triggered stable Docker publish and both architectures. Edit
+   the draft notes with features, fixes, security and maintenance, upgrade or
+   compatibility notes when relevant, Docker tags, and the included PR list.
+   Include a comparison link to the previous release when one exists.
+5. Publish the draft GitHub release with owner authorization. Real VBR testing
+   and persistent deployment remain separate operations.
+
+Release Drafter uses semantic PR titles and category labels to suggest a
+version. A breaking-change marker or the `major` label selects a major bump,
+features select a minor bump, and other changes select a patch bump. Includes
+are filtered by the existing `skip-changelog` convention. Inspect any mismatch
+between the suggested and owner-approved version before publishing.
+
+The first draft uses the initial repository commit as its comparison baseline
+until a stable release is published. Confirm the first version with the owner
+and review the complete initial changelog before tagging or publication.
 
 Base image and dependency update PRs should receive normal review and CI. Do not auto-merge them initially, because Veeam compatibility depends on Linux, systemd, and OpenSSH behavior.
 

@@ -1,9 +1,9 @@
-name: Main Docker Publish
+name: Release Docker Publish
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -11,8 +11,10 @@ permissions:
   packages: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: vvfs-stable-publish
+  cancel-in-progress: false
+  # Keep pending tag publishes so each approved version can finish.
+  queue: max
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
@@ -23,7 +25,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify stable release tag
+        id: release
+        shell: bash
+        run: |
+          bash .github/scripts/verify-release-tag.sh
+          echo "IMAGE_NAME=${IMAGE_NAME,,}" >> "$GITHUB_ENV"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
@@ -44,23 +56,41 @@ jobs:
         with:
           images: ${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=latest
-            type=sha,format=short,prefix=sha-
+            type=raw,value=${{ github.ref_name }}
           labels: |
             org.opencontainers.image.title=Virtual Veeam File Server
             org.opencontainers.image.description=Unofficial SSH-managed Linux file server sidecar for Veeam Backup & Replication
+            org.opencontainers.image.revision=${{ steps.release.outputs.commit }}
+            org.opencontainers.image.version=${{ github.ref_name }}
 
-      - name: Build and push Docker image
+      - name: Build and push image by digest
+        id: docker-build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             BUILD_CHANNEL=stable
-            COMMIT_SHA=${{ github.sha }}
+            COMMIT_SHA=${{ steps.release.outputs.commit }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Recheck release tag and latest eligibility
+        id: publish
+        run: bash .github/scripts/verify-release-tag.sh
+
+      - name: Publish stable image tags
+        env:
+          IMAGE_DIGEST: ${{ steps.docker-build.outputs.digest }}
+          SHA_TAG: ${{ steps.publish.outputs.sha_tag }}
+          UPDATE_LATEST: ${{ steps.publish.outputs.latest }}
+        shell: bash
+        run: |
+          tags=(--tag "$IMAGE_NAME:$GITHUB_REF_NAME" --tag "$IMAGE_NAME:$SHA_TAG")
+          if [[ "$UPDATE_LATEST" == true ]]; then
+            tags+=(--tag "$IMAGE_NAME:latest")
+          fi
+          docker buildx imagetools create "${tags[@]}" "$IMAGE_NAME@$IMAGE_DIGEST"
