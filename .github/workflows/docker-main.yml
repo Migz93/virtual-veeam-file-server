@@ -11,8 +11,10 @@ permissions:
   packages: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: vvfs-stable-publish
+  cancel-in-progress: false
+  # Keep pending tag publishes so each approved version can finish.
+  queue: max
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
@@ -32,16 +34,46 @@ jobs:
         id: release
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_TYPE" != tag || ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+          version_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if [[ "$GITHUB_REF_TYPE" != tag || ! "$GITHUB_REF_NAME" =~ $version_pattern ]]; then
             echo "Select a stable release tag in vX.Y.Z format." >&2
             exit 1
           fi
+
+          # Refresh main and tags once this serialized publish has started.
+          git fetch origin refs/heads/main:refs/remotes/origin/main --tags
           if ! git merge-base --is-ancestor HEAD origin/main; then
             echo "The release tag must point to a commit on main." >&2
             exit 1
           fi
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "sha_tag=sha-$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          commit=$(git rev-parse HEAD)
+          if [[ $(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}") != "$commit" ]]; then
+            echo "The release tag moved after this run was queued." >&2
+            exit 1
+          fi
+
+          stable_tags=$(git tag --list 'v*' --merged origin/main --sort=-version:refname)
+          newest=''
+          while IFS= read -r candidate; do
+            if [[ "$candidate" =~ $version_pattern ]]; then
+              newest=$candidate
+              break
+            fi
+          done <<< "$stable_tags"
+          if [[ -z "$newest" ]]; then
+            echo "No stable release tag found on main." >&2
+            exit 1
+          fi
+
+          publish_latest=false
+          if [[ "$newest" == "$GITHUB_REF_NAME" ]]; then
+            publish_latest=true
+          fi
+          {
+            echo "latest=$publish_latest"
+            echo "commit=$commit"
+            echo "sha_tag=sha-${commit:0:7}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
@@ -63,7 +95,7 @@ jobs:
           images: ${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=${{ github.ref_name }}
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ steps.release.outputs.latest == 'true' }}
             type=raw,value=${{ steps.release.outputs.sha_tag }}
           labels: |
             org.opencontainers.image.title=Virtual Veeam File Server
