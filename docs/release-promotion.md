@@ -22,7 +22,10 @@ still met allows the next active run to open a fresh one.
 
 ## After the draft opens
 
-1. Review the promotion diff against `origin/main`, the release target. Confirm
+1. Confirm the release version with the owner. VVFS uses Git tags as its version
+   source; any suggested Release Drafter version should be reconciled with the
+   approved version. Its first version is chosen by the owner.
+2. Review the promotion diff against `origin/main`, the release target. Confirm
    the PR is mergeable and its required CI checks pass on the current revisions.
    Use the draft CodeRabbit review checkbox when available. Otherwise, once
    those checks pass and the owner approves marking ready, mark the release PR
@@ -33,13 +36,15 @@ still met allows the next active run to open a fresh one.
    blocker needs a source fix, use a normal work branch PR and its
    [review gate](workflow.md#review-gate) against `origin/develop`, then recheck
    the updated promotion. Marking ready always requires owner approval.
-2. With owner authorization, merge the release PR into `main` using a merge
-   commit so the promoted `develop` commits remain in its history. The
-   [existing publishing workflow](workflow.md#image-publishing) builds the
-   stable image from that merge commit and publishes `latest` and the
-   corresponding `sha-<shortsha>` tags for AMD64 and ARM64. Confirm the publish
-   succeeded and verify the exact image revision. Real VBR validation and
-   persistent deployment require separate authorization.
+3. With owner authorization, merge the release PR into `main` using a merge
+   commit so the promoted `develop` commits remain in its history. Release
+   Drafter prepares the draft release notes. Follow the
+   [existing release process](workflow.md#release-process) to tag the exact
+   release merge commit with the approved `vX.Y.Z` version. Confirm the
+   tag-triggered Docker publishing workflow succeeds for AMD64 and ARM64
+   and verify the version, SHA and applicable `latest` image tags. Review and
+   publish the draft release notes with owner authorization. Real VBR validation
+   and persistent deployment require separate authorization.
 
 ## One-time setup
 

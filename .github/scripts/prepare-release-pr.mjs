@@ -152,6 +152,7 @@ async function prepareRelease() {
           '',
           '## Test plan',
           '',
+          '- Confirm the intended release version with the owner before promotion.',
           '- Review the release diff and verify the required checks before approving the merge.',
           '',
           'Prepared by the Virtual Veeam File Server release promotion workflow.',
