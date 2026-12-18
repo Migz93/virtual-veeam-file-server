@@ -39,6 +39,10 @@ still met allows the next active run to open a fresh one.
 
 ## One-time setup
 
+Obtain standing owner authorization for automated draft creation and recreation
+under the thresholds before enabling active runs. This authorization covers the
+release drafts. Marking ready and merging still require their own owner approval.
+
 1. In [Virtual Veeam File Server's environment settings](https://github.com/Migz93/virtual-veeam-file-server/settings/environments),
    create the `release-promotion` environment. Select **Selected branches and
    tags** and add a deployment rule allowing only the `develop` branch.
