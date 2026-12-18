@@ -22,10 +22,13 @@ still met allows the next active run to open a fresh one.
 
 ## After the draft opens
 
-1. Review the current draft diff and verify the required checks for the latest
-   revision. Follow the [review gate](workflow.md#review-gate) and obtain owner
-   approval before marking the PR ready. Address applicable release-safety
-   findings and rerun checks on any fixes before merging.
+1. Review the current promotion diff against `origin/main`, the release target,
+   and verify the required checks on the latest revision. Complete the applicable
+   CodeRabbit release PR review against that base. If a release-safety blocker
+   needs a source fix, use a normal work branch PR and its
+   [review gate](workflow.md#review-gate) against `origin/develop`, then recheck the
+   updated promotion. Obtain owner approval before marking the release PR ready
+   and resolve applicable findings before merging.
 2. With owner authorization, merge the release PR into `main` using a merge
    commit so the promoted `develop` commits remain in its history. The
    [existing publishing workflow](workflow.md#image-publishing) builds the
