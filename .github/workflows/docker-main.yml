@@ -42,7 +42,7 @@ jobs:
 
           # Refresh main and tags once this serialized publish has started.
           git fetch --prune origin refs/heads/main:refs/remotes/origin/main 'refs/tags/*:refs/tags/*'
-          if ! git merge-base --is-ancestor HEAD origin/main; then
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
             echo "The release tag must point to a commit on main." >&2
             exit 1
           fi
@@ -53,7 +53,7 @@ jobs:
             exit 1
           fi
 
-          stable_tags=$(git tag --list 'v*' --merged origin/main --sort=-version:refname)
+          stable_tags=$(git tag --list 'v*' --merged refs/remotes/origin/main --sort=-version:refname)
           newest=''
           while IFS= read -r candidate; do
             if [[ "$candidate" =~ $version_pattern ]]; then
