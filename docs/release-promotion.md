@@ -1,0 +1,54 @@
+# Virtual Veeam File Server release promotion
+
+The [Prepare release PR workflow](../.github/workflows/release-promotion.yml)
+runs daily at 07:17 UTC or from **Actions → Prepare release PR → Run workflow**.
+For a manual run, leave **Show the release decision without editing GitHub**
+selected to preview the batch. Clear it to let the workflow create or update a
+draft. Both modes apply the same rules.
+
+The workflow starts a draft from `develop` into `main` when at least one merged
+PR is waiting and any of these conditions is met:
+
+- At least 8 merged PRs are waiting.
+- The oldest waiting PR was merged at least 30 days ago.
+- At least 14 days have passed since the latest PR merge into `develop`.
+
+An existing open `develop` → `main` PR is the release PR for that batch. The
+workflow keeps the generated list in a single comment on drafts it created.
+Use the PR description for your release checklist and notes. Since the PR uses
+`develop` as its source, later merges appear in the PR diff immediately. Use
+that diff when reviewing the release. Closing a draft while a threshold is
+still met allows the next active run to open a fresh one.
+
+## After the draft opens
+
+1. Review the current draft diff and verify the required checks for the latest
+   revision. Follow the [review gate](workflow.md#review-gate) and obtain owner
+   approval before marking the PR ready. Address applicable release-safety
+   findings and rerun checks on any fixes before merging.
+2. With owner authorization, merge the release PR into `main` using a merge
+   commit so the promoted `develop` commits remain in its history. The
+   [existing publishing workflow](workflow.md#image-publishing) builds the
+   stable image from that merge commit and publishes `latest` and the
+   corresponding `sha-<shortsha>` tags for AMD64 and ARM64. Confirm the publish
+   succeeded and verify the exact image revision. Real VBR validation and
+   persistent deployment require separate authorization.
+
+## One-time setup
+
+1. In [Virtual Veeam File Server's environment settings](https://github.com/Migz93/virtual-veeam-file-server/settings/environments),
+   create the `release-promotion` environment. Select **Selected branches and
+   tags** and add a deployment rule allowing only the `develop` branch.
+2. Create a fine-grained personal access token scoped to Virtual Veeam File Server with
+   **Pull requests: write** permission. Save it as the `RELEASE_PROMOTION_TOKEN`
+   secret in that environment.
+3. Merge the workflow into `develop`, Virtual Veeam File Server's default branch. The preview job
+   uses the read-only workflow token and has no promotion environment or
+   promotion secret. Active runs use the environment secret to create drafts
+   and refresh their summary comments.
+
+If you rotate the token with a draft open, use a token from the account that
+opened the draft.
+
+For an early release, open an authorized draft from `develop` into `main` or
+reuse any open promotion draft.
