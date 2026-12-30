@@ -83,6 +83,9 @@ One or two sentences on what changed and why.
 
 ## Image Publishing
 
+See [release promotion](release-promotion.md) for automated draft PR setup,
+review, and the stable release sequence.
+
 Pushes to `develop` should publish:
 
 ```text
@@ -90,14 +93,50 @@ ghcr.io/migz93/virtual-veeam-file-server:develop
 ghcr.io/migz93/virtual-veeam-file-server:sha-<shortsha>
 ```
 
-Pushes to `main` should publish:
+Pushes to `main` prepare the next draft release using Release Drafter. Once
+the owner approves the release version and the release PR has merged, push a
+stable version tag `vX.Y.Z` on that exact merge commit on `main`. This starts
+the stable Docker publish for AMD64 and ARM64:
 
 ```text
+ghcr.io/migz93/virtual-veeam-file-server:vX.Y.Z
 ghcr.io/migz93/virtual-veeam-file-server:latest
 ghcr.io/migz93/virtual-veeam-file-server:sha-<shortsha>
 ```
 
-The SHA tag format intentionally matches Hubarr's `sha-<shortsha>` convention.
+The stable publish workflow can also be run manually from a stable version tag.
+Stable publish runs are serialized. The workflow builds by digest and rechecks
+the remote tag and main's first-parent history before assigning public image
+tags. Only the highest stable version tagged on that history updates `latest`;
+rebuilding an older tag republishes its version and SHA images. The
+seven-character SHA tag format is retained for existing users.
+
+## Release Process
+
+1. Confirm the intended semantic version with the owner. VVFS uses Git tags
+   as its release version source. No application version files need updating.
+2. Open or reuse a draft PR from `develop` into `main`. Review the exact
+   promotion diff against `origin/main`, check CI and complete the applicable
+   release PR review. Obtain owner approval before marking ready and merging.
+   Merge with a merge commit to preserve `develop` ancestry.
+3. Reuse the Release Drafter draft, ensuring its tag and title match the agreed
+   version. Push the approved `vX.Y.Z` tag on the resulting merge commit.
+4. Verify the tag-triggered stable Docker publish and both architectures. Edit
+   the draft notes with features, fixes, security and maintenance, upgrade or
+   compatibility notes when relevant, Docker tags, and the included PR list.
+   Include a comparison link to the previous release when one exists.
+5. Publish the draft GitHub release with owner authorization. Real VBR testing
+   and persistent deployment remain separate operations.
+
+Release Drafter uses semantic PR titles and category labels to suggest a
+version. A breaking-change marker or the `major` label selects a major bump,
+features select a minor bump, and other changes select a patch bump. Includes
+are filtered by the existing `skip-changelog` convention. Inspect any mismatch
+between the suggested and owner-approved version before publishing.
+
+The first draft uses the initial repository commit as its comparison baseline
+until a stable release is published. Confirm the first version with the owner
+and review the complete initial changelog before tagging or publication.
 
 Base image and dependency update PRs should receive normal review and CI. Do not auto-merge them initially, because Veeam compatibility depends on Linux, systemd, and OpenSSH behavior.
 
@@ -109,21 +148,40 @@ Both entries target `develop`, which is currently the repository's default branc
 
 ## Review Gate
 
-The `claude-review` helper is maintained separately from this repository. See
-[AGENTS.md](../AGENTS.md#review-gate) for the command, how to arrange setup or review
-on another host, and the fallback when it is unavailable. Do not claim clearance
-without a completed review.
+After the required checks pass and the intended work is committed, follow
+the [maintainer's independent code review](../AGENTS.md#review-gate) against
+`origin/develop`.
+Follow workspace guidance for independent Codex review. The task budget is
+ten calls for general in-scope findings and ten further calls for critical
+issues or concrete merge blockers. Full, delta, and started failed or
+incomplete attempts count. A new review chain does not reset the task count.
+Fix applicable findings or record their disposition, rerun affected checks,
+and commit any fixes before requesting a delta on the new head.
+Verify fixes, dispositions, and regressions caused by the fixes in a delta.
+Obtain fresh full clearance at the current scope and stop when it clears.
+Clearance applies to the exact base and head. A moved base or rewritten
+history requires fresh full review of the affected change within the budget.
+For equivalent shared changes, review one representative implementation,
+validate each repo, and review material local differences. Record exact
+base/head and coverage per repo in private task records.
 
-After the required checks pass, commit work on the task branch and run the
-standing automatic local Claude cross-AI review against `origin/develop`. Resolve
-valid findings and complete the saved-run delta/full loop until a fresh full
-review clears the current base/head; keep private records in ignored `LOCAL.md`.
-Reviewers do not recursively launch reviews.
-
-CodeRabbit CLI review, pushing, PR creation, merging and release require the
-owner's request. Use semantic PR titles. Tooling/documentation work does not trigger a
-live deployment; persistent runtime setup and real VBR testing are separate
-operations.
+Offer the optional CodeRabbit CLI review after independent clearance and run
+it only with owner authorization. Use the workspace CLI budget of up to four
+authorized calls per changeset, with the third and fourth reserved for
+unresolved findings or material fixes. Ask before a fifth. Report actual
+coverage and any excluded scope. Take edits from either CodeRabbit stage
+through validation and independent review within the same task budget.
+After independent clearance and a clean CLI result or owner-approved skip or
+acceptance, obtain any outstanding authorization and open the PR as a draft.
+The owner can use CodeRabbit's review checkbox on the draft when available,
+or mark the PR ready to trigger its configured review. Keep automatic draft
+reviews and reruns on pushes off. Report the actual bot result on its reviewed
+commit and consolidate actionable fixes through validation and independent
+review within the same task budget. Keep owner approval for PR creation,
+marking ready, merging and release.
+Pushing requires the owner's request. Use semantic PR titles. Tooling and
+documentation work does not trigger live deployment. Persistent runtime
+setup and real VBR testing are separate operations.
 
 ## PR Title Validation
 
